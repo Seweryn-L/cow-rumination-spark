@@ -1,58 +1,58 @@
-# Wykrywanie przeżuwania u krów: Spark MLlib + Structured Streaming
+# Cattle Rumination Detection: Spark MLlib + Structured Streaming
 
-Projekt z przedmiotu **Big Data** (WAT, WCY). Klasyfikacja, czy krowa w danym 10-sekundowym oknie czasowym przeżuwa, na podstawie danych z akcelerometru umieszczonego na obroży. Model jest trenowany w Spark MLlib, a następnie używany w demonstracji przetwarzania strumieniowego (Structured Streaming).
+**Big Data** course project (Military University of Technology, Faculty of Cybernetics). The goal is to classify whether a cow is ruminating in a given 10-second window, based on data from a collar-mounted accelerometer. The model is trained with Spark MLlib and then used in a stream processing demo (Structured Streaming).
 
-## Dane
+## Data
 
-[Precision Beef - Animal Behaviour Classification](https://zenodo.org/records/4064802) (Zenodo 4064802, licencja CC-BY 4.0)
+[Precision Beef - Animal Behaviour Classification](https://zenodo.org/records/4064802) (Zenodo 4064802, CC-BY 4.0 license)
 
-- akcelerometr z obroży: osie x, y, z, 10 Hz
-- etykiety z kantaru (halter): 0 = inne, 1 = przeżuwanie, 2 = jedzenie
-- 18 krów, ok. 125 mln próbek, ok. 1,24 mln okien 10 s
+- collar accelerometer: x, y, z axes, 10 Hz
+- labels from a halter sensor: 0 = other, 1 = rumination, 2 = eating
+- 18 cows, ~125 million samples, ~1.24 million 10-second windows
 
-Dane nie są częścią repozytorium. Notebook pobiera je automatycznie z Zenodo.
+The data is not included in the repository. The notebook downloads it automatically from Zenodo.
 
-## Przebieg
+## Pipeline
 
-1. Konfiguracja Spark (Google Colab)
-2. Pobranie i kontrola danych
-3. Analiza eksploracyjna (EDA)
-4. ETL: cechy statystyczne z okien 10 s i etykieta
-5. Modele MLlib: regresja logistyczna, drzewo decyzyjne, Gradient-Boosted Trees
-6. Ocena: AUC, Accuracy, F1, krzywa ROC
-7. Streaming: odtwarzanie danych krów testowych i predykcja na żywo
+1. Spark setup (Google Colab)
+2. Data download and validation
+3. Exploratory data analysis (EDA)
+4. ETL: statistical features from 10-second windows and labels
+5. MLlib models: logistic regression, decision tree, Gradient-Boosted Trees
+6. Evaluation: AUC, accuracy, F1, ROC curve
+7. Streaming: replaying data of the test cows with live prediction
 
-Podział danych po krowach: 12 uczących, 3 walidacyjne (wybór modelu i progu), 3 testowe (ocena końcowa).
+Data is split by cow: 12 for training, 3 for validation (model and threshold selection), 3 for testing (final evaluation).
 
-## Wyniki
+## Results
 
-Wybrany model: **GBT** (głębokość 3, 40 drzew), próg decyzyjny dobrany na zbiorze walidacyjnym.
+Selected model: **GBT** (depth 3, 40 trees), with the decision threshold tuned on the validation set.
 
-| Metryka (zbiór testowy, krowy 4, 10, 11) | Wartość |
+| Metric (test set, cows 4, 10, 11) | Value |
 |---|---|
-| AUC | 0,900 |
-| Accuracy | 0,827 (baseline „zawsze nie przeżuwa”: 0,631) |
-| Czułość | 0,710 |
-| Precyzja | 0,799 |
-| F1 | 0,752 |
+| AUC | 0.900 |
+| Accuracy | 0.827 (baseline "never ruminating": 0.631) |
+| Recall | 0.710 |
+| Precision | 0.799 |
+| F1 | 0.752 |
 
-Streaming (krowa 4, 30 min, 180 okien): zgodność z etykietami z kantaru 0,833.
+Streaming (cow 4, 30 min, 180 windows): 0.833 agreement with the halter labels.
 
-## Pliki
+## Files
 
-- `BigData_projekt_Seweryn_Lipski.ipynb` – notebook z całym projektem
-- `BigData_projekt_Seweryn_Lipski.pdf` – notebook wyeksportowany z wynikami
+- `BigData_projekt_Seweryn_Lipski.ipynb` – notebook with the whole project (in Polish)
+- `BigData_projekt_Seweryn_Lipski.pdf` – exported notebook with outputs
 
-## Uruchomienie
+## How to run
 
-Notebook był przygotowany pod Google Colab (montuje Dysk Google na dane i model). Wystarczy otworzyć go w Colab i uruchomić kolejne komórki. Lokalnie potrzebne są Java 11+ oraz:
+The notebook was prepared for Google Colab (it mounts Google Drive for data and the model). Open it in Colab and run the cells in order. To run it locally you need Java 11+ and:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-i usunięcie komórki z `google.colab.drive.mount` (ścieżki `DANE` / `DRIVE` należy ustawić na lokalne foldery).
+Then remove the `google.colab.drive.mount` cell and point the `DANE` / `DRIVE` paths to local folders.
 
-## Autor
+## Author
 
 Seweryn Lipski
